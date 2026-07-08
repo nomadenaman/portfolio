@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Naman — Software for businesses that run on paper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0B0E14;
+    --ink-2:#11151f;
+    --parchment:#EDE6D6;
+    --parchment-dim:#c9c1ab;
+    --brass:#C9A227;
+    --teal:#1B4B43;
+    --stamp:#8C3B2E;
+    --line: rgba(237,230,214,0.14);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--ink);
+    color:var(--parchment);
+    font-family:'IBM Plex Sans', sans-serif;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--brass);color:var(--ink);}
+
+  h1,h2,h3{font-family:'Fraunces', serif; font-weight:600; letter-spacing:-0.01em;}
+  .mono{font-family:'IBM Plex Mono', monospace;}
+
+  a{color:inherit;text-decoration:none;}
+
+  /* NAV */
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:1000;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:20px 6vw;
+    background:rgba(11,14,20,0.72);
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-mark{font-family:'Fraunces',serif; font-weight:700; font-size:1.1rem; color:var(--parchment);}
+  .nav-links{display:flex; gap:36px; font-size:0.85rem;}
+  .nav-links a{opacity:0.75; transition:opacity 0.2s; color:var(--parchment); position:relative; z-index:1001;}
+  .nav-links a:hover{opacity:1;}
+
+  /* HERO */
+  .hero{
+    position:relative;
+    min-height:100vh;
+    display:flex; align-items:center;
+    padding:0 6vw;
+  }
+  #hero-canvas{
+    position:absolute; inset:0; z-index:0;
+  }
+  .hero-grid{
+    position:relative; z-index:2;
+    display:grid; grid-template-columns:1.1fr 0.9fr;
+    gap:40px; width:100%; align-items:center;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.75rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--brass); margin-bottom:22px; display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{content:''; width:22px; height:1px; background:var(--brass); display:inline-block;}
+  .hero h1{
+    font-size:clamp(2.4rem, 5vw, 4.4rem);
+    line-height:1.05;
+    color:var(--parchment);
+    max-width:11ch;
+  }
+  .hero h1 em{font-style:italic; color:var(--brass);}
+  .hero p{
+    margin-top:26px; max-width:46ch;
+    font-size:1.05rem; line-height:1.6; color:var(--parchment-dim);
+  }
+  .hero-cta{margin-top:38px; display:flex; gap:18px; flex-wrap:wrap;}
+  .btn{
+    padding:14px 28px; border-radius:2px; font-size:0.9rem; font-weight:500;
+    border:1px solid var(--brass); transition:all 0.25s ease;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn-solid{background:var(--brass); color:var(--ink);}
+  .btn-solid:hover{background:transparent; color:var(--brass);}
+  .btn-ghost{color:var(--parchment); border-color:var(--line);}
+  .btn-ghost:hover{border-color:var(--parchment);}
+
+  .scroll-cue{
+    position:absolute; bottom:34px; left:6vw; z-index:2;
+    font-family:'IBM Plex Mono',monospace; font-size:0.7rem; color:var(--parchment-dim);
+    display:flex; align-items:center; gap:10px;
+  }
+  .scroll-cue .line{width:1px; height:34px; background:linear-gradient(var(--brass), transparent); animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:0.3}50%{opacity:1}}
+
+  /* SECTION BASE */
+  section{padding:120px 6vw; position:relative;}
+  .section-head{max-width:60ch; margin-bottom:64px;}
+  .section-num{font-family:'IBM Plex Mono',monospace; font-size:0.75rem; color:var(--brass); margin-bottom:14px; display:block;}
+  .section-head h2{font-size:clamp(1.8rem,3.2vw,2.6rem); color:var(--parchment);}
+  .section-head p{margin-top:16px; color:var(--parchment-dim); font-size:1rem; line-height:1.6;}
+
+  /* ABOUT */
+  #about{border-top:1px solid var(--line);}
+  .about-grid{display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:start;}
+  .about-text p{color:var(--parchment-dim); line-height:1.75; font-size:1.02rem; margin-bottom:18px;}
+  .about-text strong{color:var(--parchment); font-weight:500;}
+  .stack-list{list-style:none; border-top:1px solid var(--line);}
+  .stack-list li{
+    display:flex; justify-content:space-between; padding:16px 0;
+    border-bottom:1px solid var(--line); font-size:0.95rem;
+  }
+  .stack-list span:first-child{color:var(--parchment-dim);}
+  .stack-list span:last-child{font-family:'IBM Plex Mono',monospace; color:var(--brass); font-size:0.85rem;}
+
+  /* PROJECTS */
+  #work{background:var(--ink-2); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+  .project{
+    display:grid; grid-template-columns:0.9fr 1.6fr; gap:50px;
+    padding:44px 0; border-bottom:1px solid var(--line);
+    transition:padding 0.3s ease;
+  }
+  .project:last-child{border-bottom:none;}
+  .project:hover{padding-left:14px;}
+  .project-tag{font-family:'IBM Plex Mono',monospace; font-size:0.75rem; color:var(--brass); text-transform:uppercase; letter-spacing:0.08em;}
+  .project h3{font-size:1.6rem; margin-top:10px; color:var(--parchment);}
+  .project-body p{color:var(--parchment-dim); line-height:1.7; margin-top:14px; max-width:62ch;}
+  .project-meta{display:flex; gap:10px; flex-wrap:wrap; margin-top:20px;}
+  .chip{
+    font-family:'IBM Plex Mono',monospace; font-size:0.72rem; padding:5px 12px;
+    border:1px solid var(--line); border-radius:100px; color:var(--parchment-dim);
+  }
+
+  /* MILESTONES */
+  #milestones{border-top:1px solid var(--line);}
+  .milestone-grid{
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  .milestone{
+    background:var(--ink); padding:32px 28px;
+    display:flex; flex-direction:column; gap:14px;
+    transition:background 0.25s ease;
+  }
+  .milestone:hover{background:var(--ink-2);}
+  .milestone .m-num{
+    font-family:'IBM Plex Mono',monospace; font-size:0.75rem; color:var(--brass);
+  }
+  .milestone h3{font-size:1.05rem; color:var(--parchment); line-height:1.3;}
+  .milestone p{font-size:0.9rem; color:var(--parchment-dim); line-height:1.6;}
+
+  @media (max-width:820px){
+    .milestone-grid{grid-template-columns:1fr;}
+  }
+
+  /* CONTACT */
+  #contact{text-align:left;}
+  #contact h2{font-size:clamp(2rem,5vw,3.6rem); max-width:14ch; line-height:1.1;}
+  .contact-row{display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:40px; margin-top:50px;}
+  .contact-links{display:flex; flex-direction:column; gap:14px;}
+  .contact-links a{font-family:'IBM Plex Mono',monospace; font-size:0.95rem; color:var(--parchment-dim); border-bottom:1px solid transparent; width:fit-content;}
+  .contact-links a:hover{color:var(--brass); border-color:var(--brass);}
+
+  footer{
+    padding:30px 6vw; border-top:1px solid var(--line);
+    display:flex; justify-content:space-between; font-size:0.78rem; color:var(--parchment-dim);
+    font-family:'IBM Plex Mono',monospace;
+  }
+
+  .reveal{opacity:0; transform:translateY(24px); transition:opacity 0.7s ease, transform 0.7s ease;}
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  @media (max-width:820px){
+    .hero-grid{grid-template-columns:1fr;}
+    #hero-canvas{opacity:0.5;}
+    .about-grid, .project{grid-template-columns:1fr;}
+    .project h3{font-size:1.3rem;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-mark">N. — dev/kota</div>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#work">Work</a>
+    <a href="#milestones">Milestones</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-grid">
+    <div>
+      <div class="eyebrow">Based in Kota, Rajasthan</div>
+      <h1>Software that keeps <em>real</em> businesses compliant &amp; paid.</h1>
+      <p>I build practical systems — GST billing, invoicing, inventory — for wholesalers and retailers who run on paper today. Flask, Django, and a habit of shipping things that actually get used.</p>
+      <div class="hero-cta">
+        <a href="#work" class="btn btn-solid">View the work →</a>
+        <a href="#contact" class="btn btn-ghost">Get in touch</a>
+      </div>
+    </div>
+    <div></div>
+  </div>
+  <div class="scroll-cue"><span class="line"></span>SCROLL</div>
+</section>
+
+<section id="about">
+  <div class="section-head reveal">
+    <span class="section-num">01 / About</span>
+    <h2>I build the software behind the invoice.</h2>
+  </div>
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <p>Most small wholesalers in India still run their billing off a notebook and a calculator. I build the layer that sits underneath instead — <strong>GST-compliant invoicing, stock management, and reporting</strong> that a shop owner can actually use without training.</p>
+      <p>My first real deployment was a full ERP for <strong>MS and Sons Enterprises</strong>, a wholesale hygiene products distributor — GST billing, PDF invoice generation, and stock tracking, live in production. I'm currently building a WhatsApp-based GST invoicing SaaS aimed at small retailers in Kota, going door to door for validation before writing a line of unnecessary code.</p>
+    </div>
+    <ul class="stack-list reveal">
+      <li><span>Backend</span><span>Python / Flask / Django</span></li>
+      <li><span>Data</span><span>PostgreSQL / SQLite</span></li>
+      <li><span>Frontend</span><span>React / Vanilla JS</span></li>
+      <li><span>Infra</span><span>Docker / DigitalOcean / PythonAnywhere</span></li>
+      <li><span>Domain</span><span>GST compliance / billing systems</span></li>
+      <li><span>Approach</span><span>Ship → validate → iterate</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="milestones">
+  <div class="section-head reveal">
+    <span class="section-num">02 / Milestones</span>
+    <h2>What's actually shipped.</h2>
+    <p>No vanity metrics — just the concrete things built, deployed, or delivered.</p>
+  </div>
+  <div class="milestone-grid">
+    <div class="milestone reveal">
+      <span class="m-num">01</span>
+      <h3>MS and Sons ERP — live in production</h3>
+      <p>Full GST billing, PDF invoicing, and stock management system, deployed and stable on PythonAnywhere for a real wholesale client.</p>
+    </div>
+    <div class="milestone reveal">
+      <span class="m-num">02</span>
+      <h3>Enterprise ERP architecture designed</h3>
+      <p>A scaled-up version of the ERP spec'd end-to-end: Django 5, React 18, PostgreSQL, Docker — RBAC across 7 roles, batch/expiry tracking, GST compliance, auto-posting general ledger.</p>
+    </div>
+    <div class="milestone reveal">
+      <span class="m-num">03</span>
+      <h3>RTU admissions promo videos delivered</h3>
+      <p>Animated HTML-to-MP4 promotional videos built for Rajasthan Technical University's MBA/BBA admissions, using Playwright and ffmpeg.</p>
+    </div>
+    <div class="milestone reveal">
+      <span class="m-num">04</span>
+      <h3>WhatsApp GST SaaS — validated in the field</h3>
+      <p>90-day cash-generation sprint: cold outreach, live customer calls, and a 30%+ yes-rate kill threshold before committing to full build-out.</p>
+    </div>
+    <div class="milestone reveal">
+      <span class="m-num">05</span>
+      <h3>RaktSetu — research-backed concept</h3>
+      <p>A blood inventory and emergency response portal for India, built on a technical teardown of eRaktKosh and synthesis of peer-reviewed research.</p>
+    </div>
+    <div class="milestone reveal">
+      <span class="m-num">06</span>
+      <h3>Based in Kota, building for Rajasthan</h3>
+      <p>Every system built so far solves a problem for a real business in Rajasthan — from wholesale distributors to retail shops to public institutions.</p>
+    </div>
+  </div>
+</section>
+
+<section id="work">
+  <div class="section-head reveal">
+    <span class="section-num">03 / Selected Work</span>
+    <h2>Five systems, five real problems.</h2>
+    <p>No filler projects — everything below either shipped to a client or was built to be shipped.</p>
+  </div>
+
+  <div class="project reveal">
+    <div>
+      <span class="project-tag">Production · ERP</span>
+    </div>
+    <div class="project-body">
+      <h3>MS and Sons — GST Billing &amp; Stock ERP</h3>
+      <p>A Flask-based ERP built for a wholesale hygiene products distributor in Kota — GST-compliant invoicing, automated PDF generation, stock management, and financial reporting. Deployed and stable on PythonAnywhere with SQLite.</p>
+      <div class="project-meta">
+        <span class="chip">Flask</span>
+        <span class="chip">SQLite</span>
+        <span class="chip">PDF Invoicing</span>
+        <span class="chip">GST Compliance</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="project reveal">
+    <div>
+      <span class="project-tag">In Progress · SaaS</span>
+    </div>
+    <div class="project-body">
+      <h3>WhatsApp GST Invoicing for Kota Retailers</h3>
+      <p>A lightweight invoicing SaaS delivered entirely through WhatsApp — built for small retailers who won't install another app. Validated through structured cold outreach and live customer calls before full build-out.</p>
+      <div class="project-meta">
+        <span class="chip">WhatsApp API</span>
+        <span class="chip">Python</span>
+        <span class="chip">GST Automation</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="project reveal">
+    <div>
+      <span class="project-tag">Architecture · Enterprise</span>
+    </div>
+    <div class="project-body">
+      <h3>Enterprise-Grade ERP — Full System Design</h3>
+      <p>A scaled-up successor to the MS and Sons ERP, architected for larger operations: Django 5, React 18, PostgreSQL, and Docker, targeting DigitalOcean. Role-based access across 7 roles, batch and expiry tracking, GST compliance, and an auto-posting general ledger — designed as a complete, runnable system rather than phased documentation.</p>
+      <div class="project-meta">
+        <span class="chip">Django 5</span>
+        <span class="chip">React 18</span>
+        <span class="chip">PostgreSQL</span>
+        <span class="chip">Docker</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="project reveal">
+    <div>
+      <span class="project-tag">Delivered · Client Media</span>
+    </div>
+    <div class="project-body">
+      <h3>RTU Admissions — Animated Promo Videos</h3>
+      <p>Animated HTML-to-MP4 promotional videos produced for Rajasthan Technical University's MBA and BBA admissions campaigns, built with a Playwright and ffmpeg rendering pipeline.</p>
+      <div class="project-meta">
+        <span class="chip">Playwright</span>
+        <span class="chip">ffmpeg</span>
+        <span class="chip">Motion Design</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="project reveal">
+    <div>
+      <span class="project-tag">Concept · Social Impact</span>
+    </div>
+    <div class="project-body">
+      <h3>RaktSetu — Blood Inventory &amp; Emergency Response</h3>
+      <p>An original portal concept for real-time blood inventory and emergency response across India, built on a competitive teardown of eRaktKosh and research synthesis from peer-reviewed sources.</p>
+      <div class="project-meta">
+        <span class="chip">Research</span>
+        <span class="chip">Systems Design</span>
+        <span class="chip">Healthcare</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="section-head reveal">
+    <span class="section-num">04 / Contact</span>
+  </div>
+  <h2 class="reveal">Have a billing or invoicing problem worth solving?</h2>
+  <div class="contact-row reveal">
+    <p style="color:var(--parchment-dim); max-width:40ch; line-height:1.6;">I take on a small number of freelance and SaaS builds at a time — mostly billing, GST, and inventory systems for Indian SMEs.</p>
+    <div class="contact-links">
+      <a href="mailto:hello@example.com">hello@example.com →</a>
+      <a href="#">github.com/naman →</a>
+      <a href="#">linkedin.com/in/naman →</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 Naman, Kota</span>
+  <span>Built with Flask energy, shipped with Three.js</span>
+</footer>
+
+<script>
+/* ---------- scroll reveal (runs independently of the 3D hero) ---------- */
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.classList.add('in');
+    }
+  });
+}, {threshold:0.1});
+revealEls.forEach(el=>observer.observe(el));
+
+// safety net: if for any reason the observer / JS elsewhere fails,
+// force everything visible after 1.5s so content is never stuck hidden.
+setTimeout(()=>{
+  revealEls.forEach(el=>el.classList.add('in'));
+}, 1500);
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ---------- 3D HERO: rotating ledger/invoice stack ---------- */
+try{
+(function(){
+  if(typeof THREE === 'undefined') return; // gracefully skip 3D if CDN didn't load
+  const canvas = document.getElementById('hero-canvas');
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 100);
+  camera.position.set(0, 0.6, 7);
+
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  // subtle fog to blend with ink background
+  scene.fog = new THREE.FogExp2(0x0B0E14, 0.045);
+
+  // lighting
+  const ambient = new THREE.AmbientLight(0xffffff, 0.5);
+  scene.add(ambient);
+  const key = new THREE.DirectionalLight(0xC9A227, 1.1);
+  key.position.set(4, 6, 6);
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0x1B4B43, 0.8);
+  rim.position.set(-5, -3, -4);
+  scene.add(rim);
+
+  // Ledger stack group — offset to the right side of hero
+  const group = new THREE.Group();
+  group.position.set(2.4, 0, 0);
+  scene.add(group);
+
+  const cardCount = 9;
+  const cardGeo = new THREE.BoxGeometry(2.6, 0.06, 3.6);
+  const cards = [];
+
+  for(let i=0;i<cardCount;i++){
+    const isStamped = i % 3 === 0;
+    const color = isStamped ? 0xC9A227 : 0xEDE6D6;
+    const mat = new THREE.MeshStandardMaterial({
+      color: color,
+      transparent:true,
+      opacity: 0.16 + (i/cardCount)*0.5,
+      roughness:0.55,
+      metalness:0.15,
+      side:THREE.DoubleSide
+    });
+    const card = new THREE.Mesh(cardGeo, mat);
+    card.position.y = i * 0.16 - (cardCount*0.16)/2;
+    card.rotation.y = (Math.random()-0.5) * 0.06;
+    card.userData.baseY = card.position.y;
+    card.userData.phase = i * 0.6;
+    group.add(card);
+    cards.push(card);
+
+    // thin edge line to read as "ledger sheet"
+    const edges = new THREE.EdgesGeometry(cardGeo);
+    const lineMat = new THREE.LineBasicMaterial({color:0xEDE6D6, transparent:true, opacity:0.25});
+    const lineSeg = new THREE.LineSegments(edges, lineMat);
+    lineSeg.position.copy(card.position);
+    group.add(lineSeg);
+  }
+
+  // a floating brass "stamp" ring — nods to GST stamps
+  const ringGeo = new THREE.TorusGeometry(0.9, 0.035, 16, 64);
+  const ringMat = new THREE.MeshStandardMaterial({color:0xC9A227, roughness:0.3, metalness:0.6});
+  const ring = new THREE.Mesh(ringGeo, ringMat);
+  ring.position.set(-1.3, 0.4, 1.6);
+  ring.rotation.x = Math.PI/2.4;
+  scene.add(ring);
+
+  // ambient particle grid (data points)
+  const particleCount = 160;
+  const particleGeo = new THREE.BufferGeometry();
+  const positions = new Float32Array(particleCount*3);
+  for(let i=0;i<particleCount;i++){
+    positions[i*3] = (Math.random()-0.5) * 16;
+    positions[i*3+1] = (Math.random()-0.5) * 10;
+    positions[i*3+2] = (Math.random()-0.5) * 10 - 3;
+  }
+  particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const particleMat = new THREE.PointsMaterial({color:0xEDE6D6, size:0.02, transparent:true, opacity:0.4});
+  const particles = new THREE.Points(particleGeo, particleMat);
+  scene.add(particles);
+
+  let mouseX = 0, mouseY = 0;
+  window.addEventListener('mousemove', (e)=>{
+    mouseX = (e.clientX / window.innerWidth - 0.5);
+    mouseY = (e.clientY / window.innerHeight - 0.5);
+  });
+
+  let scrollY = 0;
+  window.addEventListener('scroll', ()=>{ scrollY = window.scrollY; });
+
+  const clock = new THREE.Clock();
+  function animate(){
+    requestAnimationFrame(animate);
+    const t = clock.getElapsedTime();
+
+    group.rotation.y = Math.sin(t*0.15) * 0.25 + mouseX * 0.4;
+    group.rotation.x = mouseY * 0.15;
+    group.position.y = -scrollY * 0.0015;
+
+    cards.forEach((c, i)=>{
+      c.position.y = c.userData.baseY + Math.sin(t*0.6 + c.userData.phase) * 0.02;
+    });
+
+    ring.rotation.z = t * 0.3;
+    particles.rotation.y = t * 0.02;
+
+    camera.position.x += (mouseX*0.6 - camera.position.x) * 0.02;
+    camera.lookAt(1, 0, 0);
+
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', ()=>{
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+})();
+}catch(err){
+  console.warn('3D hero failed to initialize, continuing without it:', err);
+}
+</script>
+</body>
+</html>
